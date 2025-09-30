@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G-Rec - Sistem Pengumpulan Tugas Online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #FFF9FD;
+            /* Corak latar belakang baru dengan tema kartun */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='%23d9a7c7' fill-opacity='0.2'%3E%3Cpath fill-rule='evenodd' d='M28 92.5L0 64.5V35.5L28 7.5h44L100 35.5v29L72 92.5H28z'/%3E%3C/g%3E%3C/svg%3E");
+        }
+        .form-input {
+            @apply w-full px-4 py-2 text-gray-700 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 transition-all duration-300;
+        }
+        .btn {
+            @apply w-full px-4 py-2.5 font-semibold text-white rounded-lg shadow-md transition-all duration-300 transform hover:scale-105;
+        }
+        .btn-primary {
+            /* Warna utama baru: Ungu */
+            @apply bg-purple-500 hover:bg-purple-600;
+        }
+        .card {
+            @apply bg-white rounded-xl shadow-lg p-6 sm:p-8 transition-all duration-300 border-t-4 border-pink-300;
+        }
+        .auth-card {
+             @apply w-full max-w-md mx-auto;
+        }
+        .modal-backdrop {
+            @apply fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50;
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <!-- Kontainer utama aplikasi -->
+    <div id="app" class="min-h-screen">
+
+        <!-- Tampilan Otentikasi (Login & Daftar) -->
+        <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+            
+            <!-- Tampilan Login -->
+            <div id="login-view" class="auth-card">
+                <div class="card text-center">
+                    <div class="flex justify-center mx-auto mb-6">
+                         <!-- LOGO BARU -->
+                         <svg class="w-24 h-24" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="grec-gradient-cartoon" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fbcfe8" /> 
+                                    <stop offset="50%" stop-color="#e9d5ff" />
+                                    <stop offset="100%" stop-color="#fef08a" />
+                                </linearGradient>
+                            </defs>
+                            <path d="M20,5 C11.7,5 5,11.7 5,20 V80 C5,88.3 11.7,95 20,95 H70 L95,70 V20 C95,11.7 88.3,5 80,5 H20 Z" fill="url(#grec-gradient-cartoon)" stroke="#a855f7" stroke-width="3"/>
+                            <path d="M95,70 H70 V95 L95,70 Z" fill="#d8b4fe"/>
+                            <path d="M50,35 L65,50 M50,35 L35,50 M50,35 V65" stroke="#a855f7" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </svg>
+                    </div>
+                    <h1 class="text-3xl font-bold text-gray-800">Selamat Datang di G-Rec</h1>
+                    <p class="text-gray-500 mt-2 mb-6">Sistem Pengumpulan Tugas Online</p>
+                    <form id="login-form">
+                        <div class="space-y-4 text-left">
+                            <div>
+                                <label for="login-email" class="block mb-1 font-medium text-gray-600">Email</label>
+                                <input type="email" id="login-email" class="form-input" placeholder="contoh@email.com" required>
+                            </div>
+                            <div>
+                                <label for="login-password" class="block mb-1 font-medium text-gray-600">Password</label>
+                                <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+                            </div>
+                        </div>
+                        <p id="login-error" class="text-red-500 text-sm mt-4 hidden">Email atau password salah.</p>
+                        <button type="submit" class="btn btn-primary mt-6">Login</button>
+                    </form>
+                    <p class="mt-6 text-sm">
+                        Belum punya akun? <button id="show-signup" class="font-semibold text-purple-600 hover:underline">Daftar di sini</button>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tampilan Daftar -->
+            <div id="signup-view" class="auth-card hidden">
+                <div class="card text-center">
+                     <div class="flex justify-center mx-auto mb-6">
+                         <!-- LOGO BARU -->
+                         <svg class="w-24 h-24" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M20,5 C11.7,5 5,11.7 5,20 V80 C5,88.3 11.7,95 20,95 H70 L95,70 V20 C95,11.7 88.3,5 80,5 H20 Z" fill="url(#grec-gradient-cartoon)" stroke="#a855f7" stroke-width="3"/>
+                            <path d="M95,70 H70 V95 L95,70 Z" fill="#d8b4fe"/>
+                            <path d="M50,35 L65,50 M50,35 L35,50 M50,35 V65" stroke="#a855f7" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </svg>
+                    </div>
+                    <h1 class="text-3xl font-bold text-gray-800">Buat Akun Baru</h1>
+                    <p class="text-gray-500 mt-2 mb-6">Isi data diri Anda untuk memulai.</p>
+                    <form id="signup-form">
+                        <div class="space-y-4 text-left">
+                            <div>
+                                <label for="signup-username" class="block mb-1 font-medium text-gray-600">Nama Pengguna</label>
+                                <input type="text" id="signup-username" class="form-input" placeholder="Contoh: Budi Sanjaya" required>
+                            </div>
+                            <div>
+                                <label for="signup-email" class="block mb-1 font-medium text-gray-600">Email</label>
+                                <input type="email" id="signup-email" class="form-input" placeholder="contoh@email.com" required>
+                            </div>
+                            <div>
+                                <label for="signup-password" class="block mb-1 font-medium text-gray-600">Password</label>
+                                <input type="password" id="signup-password" class="form-input" placeholder="Buat password baru untuk G-Rec" required>
+                                <p class="text-xs text-gray-500 mt-1">Gunakan password unik, jangan gunakan password email asli Anda.</p>
+                            </div>
+                             <div>
+                                <label for="signup-role" class="block mb-1 font-medium text-gray-600">Saya adalah seorang</label>
+                                <select id="signup-role" class="form-input">
+                                    <option value="student">Peserta Didik</option>
+                                    <option value="teacher">Pendidik / Pengajar</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p id="signup-error" class="text-red-500 text-sm mt-4 hidden"></p>
+                        <button type="submit" class="btn btn-primary mt-6">Daftar</button>
+                    </form>
+                    <p class="mt-6 text-sm">
+                        Sudah punya akun? <button id="show-login" class="font-semibold text-purple-600 hover:underline">Login di sini</button>
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Tampilan Aplikasi Utama (setelah login) -->
+        <div id="app-screen" class="hidden">
+            <header class="bg-white shadow-md sticky top-0 z-40">
+                <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+                     <div class="flex items-center space-x-2">
+                        <!-- LOGO BARU KECIL -->
+                        <svg class="w-9 h-9" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M20,5 C11.7,5 5,11.7 5,20 V80 C5,88.3 11.7,95 20,95 H70 L95,70 V20 C95,11.7 88.3,5 80,5 H20 Z" fill="url(#grec-gradient-cartoon)" stroke="#a855f7" stroke-width="4"/>
+                            <path d="M95,70 H70 V95 L95,70 Z" fill="#d8b4fe"/>
+                        </svg>
+                        <h1 class="text-2xl font-bold text-gray-800">G-Rec</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="font-medium">Halo, <span id="user-name"></span>!</span>
+                        <button id="logout-btn" class="font-semibold text-pink-600 hover:text-pink-800 transition-colors">Logout</button>
+                    </div>
+                </nav>
+            </header>
+
+            <main id="main-content" class="container mx-auto p-6">
+                <!-- Konten akan dirender oleh JavaScript di sini -->
+            </main>
+        </div>
+        
+        <!-- Modal untuk Notifikasi -->
+        <div id="notification-modal" class="modal-backdrop hidden">
+            <div class="card w-full max-w-sm text-center">
+                <p id="notification-message" class="text-lg"></p>
+                <button id="close-notification-btn" class="btn btn-primary mt-6">Tutup</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- STATE & DATA MANAGEMENT ---
+            let users = [];
+            let assignments = [];
+            let submissions = [];
+            let currentUser = null;
+
+            // --- ELEMEN DOM ---
+            const authScreen = document.getElementById('auth-screen');
+            const appScreen = document.getElementById('app-screen');
+            const mainContent = document.getElementById('main-content');
+            
+            const loginView = document.getElementById('login-view');
+            const signupView = document.getElementById('signup-view');
+            
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+
+            const loginError = document.getElementById('login-error');
+            const signupError = document.getElementById('signup-error');
+
+            const showSignupBtn = document.getElementById('show-signup');
+            const showLoginBtn = document.getElementById('show-login');
+            
+            const userNameDisplay = document.getElementById('user-name');
+            const logoutBtn = document.getElementById('logout-btn');
+            
+            const notificationModal = document.getElementById('notification-modal');
+            const notificationMessage = document.getElementById('notification-message');
+            const closeNotificationBtn = document.getElementById('close-notification-btn');
+
+            // --- FUNGSI LOCAL STORAGE ---
+            function saveData() {
+                localStorage.setItem('grec_users', JSON.stringify(users));
+                localStorage.setItem('grec_assignments', JSON.stringify(assignments));
+                localStorage.setItem('grec_submissions', JSON.stringify(submissions));
+            }
+
+            function loadData() {
+                users = JSON.parse(localStorage.getItem('grec_users')) || [];
+                assignments = JSON.parse(localStorage.getItem('grec_assignments')) || [];
+                submissions = JSON.parse(localStorage.getItem('grec_submissions')) || [];
+            }
+
+            // --- FUNGSI RENDER TAMPILAN ---
+
+            function renderTeacherDashboard() {
+                 mainContent.innerHTML = `
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-3xl font-bold">Daftar Tugas</h2>
+                        <button id="create-assignment-btn" class="btn btn-primary w-auto">Buat Tugas Baru</button>
+                    </div>
+                    <div id="assignment-list" class="space-y-4"></div>
+                `;
+                
+                const assignmentList = document.getElementById('assignment-list');
+                const sortedAssignments = [...assignments].reverse();
+
+                if (sortedAssignments.length === 0) {
+                    assignmentList.innerHTML = `<div class="card text-center"><p class="text-gray-500">Belum ada tugas yang dibuat. Klik "Buat Tugas Baru" untuk memulai.</p></div>`;
+                } else {
+                    sortedAssignments.forEach(assignment => {
+                        const submissionCount = submissions.filter(s => s.assignmentId === assignment.id).length;
+                        const card = document.createElement('div');
+                        card.className = 'card cursor-pointer hover:shadow-xl hover:border-purple-300 border-t-4';
+                        card.innerHTML = `
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="text-xl font-bold text-purple-800">${assignment.title}</h3>
+                                    <p class="text-gray-600 mt-1">${assignment.description}</p>
+                                    <p class="text-sm text-gray-500 mt-2">Deadline: ${formatDate(assignment.deadline)}</p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="bg-yellow-100 text-yellow-800 text-sm font-medium px-2.5 py-0.5 rounded-full">${submissionCount} Terkumpul</span>
+                                </div>
+                            </div>
+                        `;
+                        card.addEventListener('click', () => renderAssignmentDetails(assignment));
+                        assignmentList.appendChild(card);
+                    });
+                }
+                
+                document.getElementById('create-assignment-btn').addEventListener('click', renderCreateAssignmentForm);
+            }
+
+            function renderAssignmentDetails(assignment) {
+                const assignmentSubmissions = submissions.filter(s => s.assignmentId === assignment.id);
+                const submittedStudentIds = assignmentSubmissions.map(s => s.studentId);
+                const allStudents = users.filter(u => u.role === 'student');
+                const unsubmittedStudents = allStudents.filter(u => !submittedStudentIds.includes(u.id));
+
+                mainContent.innerHTML = `
+                    <button id="back-to-dashboard-btn" class="mb-6 font-semibold text-purple-600 hover:underline">← Kembali ke Dashboard</button>
+                    <div class="card mb-6">
+                        <h2 class="text-3xl font-bold text-purple-800">${assignment.title}</h2>
+                        <p class="text-gray-600 mt-2">${assignment.description}</p>
+                        <p class="text-sm text-red-600 font-medium mt-2">Deadline: ${formatDate(assignment.deadline)}</p>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Rekap Pengumpulan Tugas</h3>
+                    
+                    <h4 class="text-xl font-semibold mb-3 text-green-700">Sudah Mengumpulkan (${assignmentSubmissions.length})</h4>
+                    <div id="submitted-list" class="space-y-4 mb-8"></div>
+
+                    <h4 class="text-xl font-semibold mb-3 text-red-700">Belum Mengumpulkan (${unsubmittedStudents.length})</h4>
+                    <div id="unsubmitted-list" class="space-y-2"></div>
+                `;
+
+                const submittedList = document.getElementById('submitted-list');
+                 if (assignmentSubmissions.length === 0) {
+                    submittedList.innerHTML = `<p class="text-gray-500 italic">Belum ada siswa yang mengumpulkan.</p>`;
+                } else {
+                    assignmentSubmissions.forEach(submission => {
+                        const student = users.find(u => u.id === submission.studentId);
+                        const card = document.createElement('div');
+                        card.className = 'card !border-t-4 !border-green-300';
+                        card.innerHTML = `
+                            <div class="grid md:grid-cols-3 gap-4 items-center">
+                                <div>
+                                    <p class="font-bold">${student.username}</p>
+                                    <p class="text-sm text-gray-500">Mengumpulkan: ${formatDate(submission.submittedAt)}</p>
+                                    <a href="#" class="text-purple-600 text-sm font-medium hover:underline block mt-1">Lihat File: ${submission.file.name}</a>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <form class="grading-form" data-submission-id="${submission.id}">
+                                        <div class="flex items-center space-x-2">
+                                            <input type="number" class="form-input w-24" placeholder="Nilai" value="${submission.grade || ''}" min="0" max="100">
+                                            <input type="text" class="form-input flex-grow" placeholder="Beri komentar..." value="${submission.comment || ''}">
+                                            <button type="submit" class="btn btn-primary w-auto">Simpan</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        `;
+                        submittedList.appendChild(card);
+                    });
+                }
+                
+                const unsubmittedList = document.getElementById('unsubmitted-list');
+                if (unsubmittedStudents.length === 0 && allStudents.length > 0) {
+                     unsubmittedList.innerHTML = `<p class="text-gray-500 italic">Semua siswa telah mengumpulkan tugas ini.</p>`;
+                } else if (allStudents.length === 0) {
+                     unsubmittedList.innerHTML = `<p class="text-gray-500 italic">Belum ada peserta didik yang terdaftar.</p>`;
+                } else {
+                    unsubmittedStudents.forEach(student => {
+                        const item = document.createElement('div');
+                        item.className = 'p-3 bg-red-50 rounded-lg';
+                        item.innerHTML = `<p class="font-medium">${student.username}</p>`;
+                        unsubmittedList.appendChild(item);
+                    });
+                }
+
+
+                document.getElementById('back-to-dashboard-btn').addEventListener('click', renderTeacherDashboard);
+                document.querySelectorAll('.grading-form').forEach(form => {
+                    form.addEventListener('submit', handleGrading);
+                });
+            }
+
+            function renderCreateAssignmentForm() {
+                 mainContent.innerHTML = `
+                    <button id="back-to-dashboard-btn" class="mb-6 font-semibold text-purple-600 hover:underline">← Kembali ke Dashboard</button>
+                    <div class="card max-w-2xl mx-auto">
+                        <h2 class="text-2xl font-bold mb-4">Buat Tugas Baru</h2>
+                        <form id="create-assignment-form" class="space-y-4">
+                            <div>
+                                <label for="title" class="block mb-1 font-medium">Judul Tugas</label>
+                                <input type="text" id="title" class="form-input" required>
+                            </div>
+                            <div>
+                                <label for="description" class="block mb-1 font-medium">Deskripsi</label>
+                                <textarea id="description" class="form-input" rows="4" required></textarea>
+                            </div>
+                            <div>
+                                <label for="deadline" class="block mb-1 font-medium">Deadline</label>
+                                <input type="datetime-local" id="deadline" class="form-input" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Publikasikan Tugas</button>
+                        </form>
+                    </div>
+                `;
+                 document.getElementById('back-to-dashboard-btn').addEventListener('click', renderTeacherDashboard);
+                 document.getElementById('create-assignment-form').addEventListener('submit', handleCreateAssignment);
+            }
+
+            function renderStudentDashboard() {
+                 mainContent.innerHTML = `
+                    <h2 class="text-3xl font-bold mb-6">Tugas Saya</h2>
+                    <div id="student-assignment-list" class="space-y-4"></div>
+                `;
+                const listContainer = document.getElementById('student-assignment-list');
+                const sortedAssignments = [...assignments].reverse();
+
+                 if (sortedAssignments.length === 0) {
+                    listContainer.innerHTML = `<div class="card text-center"><p class="text-gray-500">Belum ada tugas yang diberikan oleh guru.</p></div>`;
+                } else {
+                    sortedAssignments.forEach(assignment => {
+                        const submission = submissions.find(s => s.assignmentId === assignment.id && s.studentId === currentUser.id);
+                        const deadlineDate = new Date(assignment.deadline);
+                        const isLate = new Date() > deadlineDate;
+                        
+                        let statusHTML = '';
+                        if (submission) {
+                            if (submission.grade) {
+                                statusHTML = `<span class="bg-green-100 text-green-800 text-sm font-semibold px-3 py-1 rounded-full">Sudah Dinilai</span>`;
+                            } else {
+                                statusHTML = `<span class="bg-yellow-100 text-yellow-800 text-sm font-semibold px-3 py-1 rounded-full">Terkumpul</span>`;
+                            }
+                        } else {
+                            if (isLate) {
+                                statusHTML = `<span class="bg-red-100 text-red-800 text-sm font-semibold px-3 py-1 rounded-full">Terlambat</span>`;
+                            } else {
+                                statusHTML = `<span class="bg-pink-100 text-pink-800 text-sm font-semibold px-3 py-1 rounded-full">Belum Mengumpulkan</span>`;
+                            }
+                        }
+
+                        const card = document.createElement('div');
+                        card.className = 'card';
+                        card.innerHTML = `
+                            <div class="flex flex-col md:flex-row justify-between md:items-start gap-4">
+                                <div class="flex-grow">
+                                    <div class="flex items-center justify-between">
+                                        <h3 class="text-xl font-bold text-purple-800">${assignment.title}</h3>
+                                        ${statusHTML}
+                                    </div>
+                                    <p class="text-gray-600 mt-1">${assignment.description}</p>
+                                    <p class="text-sm ${isLate && !submission ? 'text-red-600' : 'text-gray-500'} font-medium mt-2">Deadline: ${formatDate(assignment.deadline)}</p>
+                                    ${submission && submission.grade !== null ? `
+                                        <div class="mt-4 p-4 bg-purple-50 rounded-lg">
+                                            <p class="font-bold">Nilai: <span class="text-purple-700 text-xl">${submission.grade}</span></p>
+                                            <p class="font-semibold mt-2">Komentar Guru:</p>
+                                            <p class="text-gray-700 italic">"${submission.comment || 'Tidak ada komentar.'}"</p>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                                <div class="md:w-1/3 w-full mt-4 md:mt-0">
+                                    ${!submission ? `
+                                        <label class="block mb-2 font-semibold text-gray-700">Unggah File Tugas:</label>
+                                        <input type="file" class="upload-input block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100" data-assignment-id="${assignment.id}">
+                                    ` : `
+                                        <div class="p-3 bg-gray-100 rounded-lg text-center">
+                                            <p class="font-medium">File Terunggah:</p>
+                                            <p class="text-sm text-gray-700">${submission.file.name}</p>
+                                        </div>
+                                    `}
+                                </div>
+                            </div>
+                        `;
+                        listContainer.appendChild(card);
+                    });
+                }
+                
+                document.querySelectorAll('.upload-input').forEach(input => {
+                    input.addEventListener('change', handleFileUpload);
+                });
+            }
+
+            // --- FUNGSI HANDLER AKSI ---
+
+            function handleSignup(e) {
+                e.preventDefault();
+                const username = document.getElementById('signup-username').value;
+                const email = document.getElementById('signup-email').value;
+                const password = document.getElementById('signup-password').value;
+                const role = document.getElementById('signup-role').value;
+                
+                signupError.classList.add('hidden');
+
+                if (users.find(u => u.email === email)) {
+                    signupError.textContent = 'Email ini sudah terdaftar.';
+                    signupError.classList.remove('hidden');
+                    return;
+                }
+
+                const newUser = {
+                    id: users.length + 1,
+                    username, email, password, role
+                };
+                users.push(newUser);
+                saveData();
+                showNotification(`Akun untuk ${username} berhasil dibuat! Silakan login.`);
+                toggleAuthView();
+                signupForm.reset();
+            }
+
+            function handleLogin(e) {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+                const user = users.find(u => u.email === email && u.password === password);
+
+                if (user) {
+                    currentUser = user;
+                    loginError.classList.add('hidden');
+                    authScreen.classList.add('hidden');
+                    appScreen.classList.remove('hidden');
+                    userNameDisplay.textContent = currentUser.username.split(' ')[0]; // Ambil nama depan
+                    renderApp();
+                } else {
+                    loginError.classList.remove('hidden');
+                }
+            }
+            
+            function handleLogout() {
+                currentUser = null;
+                appScreen.classList.add('hidden');
+                authScreen.classList.remove('hidden');
+                loginForm.reset();
+            }
+
+            function handleGrading(e) {
+                e.preventDefault();
+                const submissionId = parseInt(e.target.dataset.submissionId);
+                const grade = e.target.querySelector('input[type="number"]').value;
+                const comment = e.target.querySelector('input[type="text"]').value;
+
+                const submission = submissions.find(s => s.id === submissionId);
+                if (submission) {
+                    submission.grade = grade ? parseInt(grade) : null;
+                    submission.comment = comment || null;
+                    saveData();
+                    showNotification(`Nilai untuk ${users.find(u => u.id === submission.studentId).username} berhasil disimpan.`);
+                    const assignment = assignments.find(a => a.id === submission.assignmentId);
+                    renderAssignmentDetails(assignment);
+                }
+            }
+            
+            function handleCreateAssignment(e) {
+                e.preventDefault();
+                const newAssignment = {
+                    id: assignments.length + 1,
+                    title: document.getElementById('title').value,
+                    description: document.getElementById('description').value,
+                    deadline: document.getElementById('deadline').value
+                };
+                assignments.push(newAssignment);
+                saveData();
+                showNotification('Tugas baru berhasil dipublikasikan!');
+                renderTeacherDashboard();
+            }
+
+            function handleFileUpload(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const assignmentId = parseInt(e.target.dataset.assignmentId);
+                    const newSubmission = {
+                        id: submissions.length + 1,
+                        assignmentId: assignmentId,
+                        studentId: currentUser.id,
+                        file: { name: file.name, size: file.size },
+                        submittedAt: new Date().toISOString(),
+                        grade: null,
+                        comment: null
+                    };
+                    submissions.push(newSubmission);
+                    saveData();
+                    showNotification(`Tugas "${assignments.find(a=>a.id === assignmentId).title}" berhasil diunggah.`);
+                    renderStudentDashboard();
+                }
+            }
+
+            // --- FUNGSI UTILITAS ---
+            
+            function renderApp() {
+                if (!currentUser) return;
+                if (currentUser.role === 'teacher') {
+                    renderTeacherDashboard();
+                } else if (currentUser.role === 'student') {
+                    renderStudentDashboard();
+                }
+            }
+
+            function formatDate(dateString) {
+                if (!dateString) return 'N/A';
+                const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+                return new Date(dateString).toLocaleDateString('id-ID', options);
+            }
+            
+            function showNotification(message) {
+                notificationMessage.textContent = message;
+                notificationModal.classList.remove('hidden');
+            }
+
+            function toggleAuthView() {
+                loginView.classList.toggle('hidden');
+                signupView.classList.toggle('hidden');
+                loginForm.reset();
+                signupForm.reset();
+                loginError.classList.add('hidden');
+                signupError.classList.add('hidden');
+            }
+
+
+            // --- INISIALISASI & EVENT LISTENERS ---
+            loadData();
+            
+            signupForm.addEventListener('submit', handleSignup);
+            loginForm.addEventListener('submit', handleLogin);
+            logoutBtn.addEventListener('click', handleLogout);
+            showSignupBtn.addEventListener('click', toggleAuthView);
+            showLoginBtn.addEventListener('click', toggleAuthView);
+            closeNotificationBtn.addEventListener('click', () => notificationModal.classList.add('hidden'));
+        });
+    </script>
+</body>
+</html>
